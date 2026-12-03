@@ -1,0 +1,4 @@
+interface:
+  display_name: "PPTX 讲义汇报与 HTML 幻灯片"
+  short_description: "原生 PPTX 课程讲义与科研汇报的模板对齐生成、去 AI 味精修，以及 16:9 单文件 HTML 幻灯片制作"
+  default_prompt: "用 $frontend-slides 根据参考模板、底稿或大纲生成或逐页精修幻灯片，保持去 AI 味版式、严谨定义加直观阐释、权威原图复用，并完成逐页高清渲染核查。"

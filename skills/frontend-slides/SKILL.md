@@ -1,382 +1,47 @@
 ---
 name: frontend-slides
-description: Create or convert fixed 16:9, single-file HTML slide decks with inline CSS/JS, visual style exploration, animation, and browser-based validation. Use only when the user explicitly names frontend-slides or $frontend-slides, explicitly requests a single-file HTML presentation or 16:9 web slide deck, or asks to convert PPT/PPTX to HTML. Do not trigger for generic PowerPoint or presentation requests; route those to the standard presentation workflow.
+description: 原生 PowerPoint（.pptx）高校课程讲义与科研汇报的模板对齐生成、权威原图复用、去 AI 味多版本逐页修订与高清渲染质检，以及固定 16:9 单文件 HTML 网页幻灯片制作与 PPTX 转网页。默认交付原生可编辑 .pptx；仅当用户明确点名 HTML 幻灯片、网页演示或要求将 PPTX 转为网页时，进入单文件 HTML 幻灯片流程。
 ---
 
-# Frontend Slides
+# PPTX 课程讲义与科研汇报 · 单文件 HTML 幻灯片
 
-Create zero-dependency, animation-rich HTML presentations that run entirely in the browser.
-
-## Core Principles
-
-1. **Single-File Delivery** — Keep CSS/JS inline and require no npm or build tools. Online fonts, remote images, and browser CDN resources are allowed when they materially improve the result.
-2. **Show, Don't Tell** — Generate visual previews, not abstract choices. People discover what they want by seeing it.
-3. **Distinctive Design** — No generic "AI slop." Every presentation must feel custom-crafted.
-4. **Progressive Disclosure** — Read lightweight style indexes first. For bold templates, use small preview cards for style previews and load the full `design.md` only after the user picks that template.
-5. **Fixed 16:9 Stage (NON-NEGOTIABLE)** — Every deck uses a 1920×1080 slide canvas scaled as a whole to the viewport. Slides must stay 16:9 on every screen, including phones. Do not reflow slide content to fit the device.
-
-## Design Aesthetics
-
-You tend to converge toward generic, "on distribution" outputs. In frontend design, this creates what users call the "AI slop" aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.
-
-Focus on:
-
-- Typography: Choose fonts that are beautiful, unique, and interesting. Avoid generic fonts like Arial and Inter; opt instead for distinctive choices that elevate the frontend's aesthetics.
-- Color & Theme: Commit to a cohesive aesthetic. Use CSS variables for consistency. Dominant colors with sharp accents outperform timid, evenly-distributed palettes. Draw from IDE themes and cultural aesthetics for inspiration.
-- Motion: Use animations for effects and micro-interactions. Prioritize CSS-only solutions for HTML. Use Motion library for React when available. Focus on high-impact moments: one well-orchestrated page load with staggered reveals (animation-delay) creates more delight than scattered micro-interactions.
-- Backgrounds: Create atmosphere and depth rather than defaulting to solid colors. Layer CSS gradients, use geometric patterns, or add contextual effects that match the overall aesthetic.
-
-Avoid generic AI-generated aesthetics:
-
-- Overused font families (Inter, Roboto, Arial, system fonts)
-- Cliched color schemes (particularly purple gradients on white backgrounds)
-- Predictable layouts and component patterns
-- Cookie-cutter design that lacks context-specific character
-
-Interpret creatively and make unexpected choices that feel genuinely designed for the context. Vary between light and dark themes, different fonts, different aesthetics. You still tend to converge on common choices (Space Grotesk, for example) across generations. Avoid this: it is critical that you think outside the box!
-
-## Fixed Stage Rules
-
-These invariants apply to EVERY slide in EVERY presentation:
-
-- Every deck has a viewport wrapper that fills the browser window.
-- Every slide is authored inside a fixed 1920×1080 stage.
-- The stage scales uniformly to fit the viewport. It may letterbox/pillarbox; it must not re-layout content.
-- Do not use responsive breakpoints to rearrange slide content for phones.
-- Use fixed internal slide measurements at the 1920×1080 design size.
-- Slide visibility must be controlled by `.active` / `.visible` using `visibility`, `opacity`, and `pointer-events` from `viewport-base.css`. Do not use `display: none` / `display: block` for slide switching; later layout classes such as `.slide-content { display: flex; }` can override them and make every slide visible at once.
-- Use `clamp()` only for non-slide UI outside the stage, or for small fallback previews where a full stage is impractical.
-- Include `prefers-reduced-motion` support
-- Never negate CSS functions directly (`-clamp()`, `-min()`, `-max()` are silently ignored) — use `calc(-1 * clamp(...))` instead
-
-**When generating, read `viewport-base.css` and include its full contents in every presentation.**
-
-### Content Density Modes
-
-Ask the user whether this is primarily a reading deck or a speaking deck, then design around that answer:
-
-| Density mode | Best for | Design behavior |
-| ------------- | -------- | --------------- |
-| **Low density / speaker-led** | Public talks, keynote-style sharing, live explanation | One idea per slide, large type, strong visual hierarchy, generous negative space, 1-3 bullets max, more slides if needed |
-| **High density / reading-first** | Reports, handouts, async review, detailed internal docs | More self-contained slides, structured grids/tables/annotations, 4-8 bullets or 4-6 cards when readable, tighter but still intentional spacing |
-
-Keep text legible and the stage free of scrolling, overflow and overlapping panels. Reflow a crowded layout first. Split slides only when the requested scope allows a change in slide count.
+覆盖两条幻灯片交付路径：
+1. **原生 `.pptx` 生成与逐页修订（默认路径）**：面向高校课程讲义、学术讲座、课题组组会汇报及开题答辩，执行真实模板对齐、去 AI 味净白排版、科学严谨定义+通俗类比阐释、一手权威图表/动图直贴、保留手改底稿的增量精修与 `1920×1080` 逐页渲染质检。
+2. **单文件 HTML 网页幻灯片（按需显式触发）**：仅当用户明确要求单文件 HTML 幻灯片、16:9 浏览器网页演示，或将 `.pptx` 转为网页时启用。
 
 ---
 
-## Phase 0: Detect Mode
+## 按交付格式与当前阶段读取
 
-Determine what the user wants:
+- **原生 `.pptx` 新建生成、多源底稿逐页精修、课题组汇报配图与质检标准**：读取 [原生 PPTX 生成与修订规范](references/pptx-generation-and-revision.md)。
+- **Windows PowerPoint COM 构建与增量修补脚本、UTF-8 BOM 防乱码、PDF 高清裁图与 WebP 转换**：读取 [PowerPoint COM 自动化实战手册](references/pptx-com-automation.md)，配合 [`scripts/inspect-pptx-slides.ps1`](scripts/inspect-pptx-slides.ps1) 与 [`scripts/export-pptx-previews.ps1`](scripts/export-pptx-previews.ps1) 使用；跨平台无 Office 环境时沿用可用的原生演示文稿工具。
+- **固定 16:9 单文件 HTML 幻灯片制作、3 套风格预览、PPTX 转 HTML 及 PDF/Vercel 导出**：读取 [单文件 HTML 幻灯片流程](references/html-slides-workflow.md)，并按其中的阶段说明读取 [`viewport-base.css`](viewport-base.css)、[`STYLE_PRESETS.md`](STYLE_PRESETS.md)、[`html-template.md`](html-template.md) 和 [`animation-patterns.md`](animation-patterns.md)。
 
-- **Mode A: New Presentation** — Create from scratch. Go to Phase 1.
-- **Mode B: PPT Conversion** — Convert a .pptx file. Go to Phase 4.
-- **Mode C: Enhancement** — Improve an existing HTML presentation. Read it, understand it, enhance. **Follow Mode C modification rules below.**
-
-### Mode C: Modification Rules
-
-When enhancing existing presentations, fixed-stage fitting is the biggest risk:
-
-1. **Before adding content:** Count existing elements, check against density limits
-2. **Adding images:** Fit them inside the 1920×1080 slide canvas, adjusting the image crop, caption placement and adjacent text within the permitted edit scope.
-3. **Adding text:** Treat 4–6 bullets as a density cue. Use the template's hierarchy and available space before considering a continuation.
-4. **After ANY modification, verify:** the slide stage remains 16:9, no text overflows its card, no panels overlap, and screenshots look correct at 1280×720 plus one phone viewport
-5. **Honor fixed pagination:** When the user fixes page count, order or edit scope, keep those constraints. If required content cannot fit legibly after the permitted changes, identify the specific conflict before changing scope.
-
-Check the rendered page after placing an image; keep existing evidence and captions legible.
+用户还在讨论某页讲什么或方案怎么选时，先讲清本页要回答的问题、证据关系与版式安排，等进入制作或改稿阶段再动文件。
 
 ---
 
-## Phase 1: Content Discovery (New Presentations)
-
-Use the brief, supplied deck and source materials to establish the following details. Ask together only for missing choices that materially affect the deck.
-
-**Question 1 — Purpose** (header: "Purpose"):
-What is this presentation for? Options: Pitch deck / Teaching-Tutorial / Conference talk / Internal presentation
-
-**Question 2 — Length** (header: "Length"):
-Approximately how many slides? Options: Short 5-10 / Medium 10-20 / Long 20+
-
-**Question 3 — Content** (header: "Content"):
-Do you have content ready? Options: All content ready / Rough notes / Topic only
-
-**Question 4 — Density** (header: "Density"):
-How dense should the deck feel? Options:
-
-- "Low density / speaker-led" — Big ideas, fewer words, more visual breathing room
-- "High density / reading-first" — More self-contained detail for async reading
-
-**Do not ask about inline editing during Phase 1.** Users should not have to choose editing behavior before seeing a draft. Inline editing is a post-draft affordance: include it by default unless the user explicitly asks for a locked/export-only file.
-
-Remember the user's density choice. It affects slide count, typography scale, amount of text per slide, layout density, and whether to favor cinematic presenter slides or self-contained reading slides.
-
-Use supplied content directly. Ask for missing material only when needed.
-
-### Step 1.2: Image Evaluation (if images provided)
-
-If user selected "No images" → skip to Phase 2.
-
-If user provides an image folder:
-
-1. **Scan** — List all image files (.png, .jpg, .svg, .webp, etc.)
-2. **Inspect each image** — Use the agent's available image-understanding capability. If image reading is unavailable, use filenames/metadata and ask the user to clarify only when needed
-3. **Evaluate** — For each: what it shows, USABLE or NOT USABLE (with reason), what concept it represents, dominant colors
-4. **Co-design the outline** — Curated images inform slide structure alongside text. This is NOT "plan slides then add images" — design around both from the start (e.g., 3 screenshots → 3 feature slides, 1 logo → title/closing slide)
-5. **Confirm the outline** using the same structured-question mechanism when available: "Does this slide outline and image selection look right?" Options: Looks good / Adjust images / Adjust outline
-
-**Logo in previews:** If a usable logo was identified, embed it (base64) into each style preview in Phase 2 — the user sees their brand styled three different ways.
-
----
-
-## Phase 2: Style Discovery
-
-When the user has chosen a template or asked to preserve an existing deck's style, use that direction and proceed to Phase 3. For a technical deck, try the supplied layout on a representative figure-heavy or comparison page first: check whether the audience can read the labels and relate each claim to its figure. Carry that result into the deck without adding an approval step. Use the preview choices below when the style is still open.
-
-**This is the "show, don't tell" phase.** Most people can't articulate design preferences in words.
-
-### Step 2.0: Generate 3 Style Previews Directly
-
-Based on purpose, audience, mood, and content density, generate 3 distinct single-slide HTML previews showing typography, colors, animation, and overall aesthetic.
-
-Do not ask the user whether they want options or a preset picker. The default discovery experience is always visual comparison.
-
-If the user already gave a vibe, use it. If they did not, infer the likely mood from the occasion, audience, content, and stakes. Keep the options diverse enough that the user can react visually instead of needing to articulate taste up front.
-
-If the user explicitly names a preset or bold template, honor that as one option and generate the remaining preview slots around it.
-
-Read [STYLE_PRESETS.md](STYLE_PRESETS.md) for safe preset candidates. If [bold-template-pack/selection-index.json](bold-template-pack/selection-index.json) exists, read that compact index too, but do not read any `design.md` files yet.
-
-| Mood                | Suggested Presets                                  |
-| ------------------- | -------------------------------------------------- |
-| Impressed/Confident | Bold Signal, Electric Studio, Dark Botanical       |
-| Excited/Energized   | Creative Voltage, Neon Cyber, Split Pastel         |
-| Calm/Focused        | Notebook Tabs, Paper & Ink, Swiss Modern           |
-| Inspired/Moved      | Dark Botanical, Vintage Editorial, Pastel Geometry |
-
-**Preview mix rules:**
-
-- Generate 3 previews by default: 1 safe preset from `STYLE_PRESETS.md`, at least 1 bold template from `bold-template-pack/selection-index.json`, and 1 wildcard.
-- The wildcard may be either a second bold template or a self-generated custom design. Choose whichever creates the strongest, most useful contrast for the user's occasion, audience, mood, and content.
-- Do not force every expressive option to come from the template library. If the brief has a sharper, more specific design opportunity than the available templates, use the wildcard slot to design freely.
-- For conservative or high-stakes decks, make the safe preset especially restrained; choose a calm, higher-formality bold template; make the wildcard either another restrained template or a custom design that feels authoritative rather than decorative.
-- For expressive decks, keep the safe preset as a readable fallback; choose one strong bold template; make the wildcard adventurous, context-specific, and clearly different from both other previews.
-- If bold template matches feel weak, use the wildcard as a custom design or fall back to another safe preset instead of forcing a template.
-
-**Custom wildcard design rules:**
-
-- Follow the Design Aesthetics section above: no generic "AI slop", no default font/color/layout choices, no purple-gradient-on-white clichés, no cookie-cutter dashboard/card look.
-- Match the user's stated occasion, audience, mood/vibe, and content density. The custom design should feel authored for this deck, not merely "stylish."
-- Make a deliberate visual thesis: distinctive typography, a committed palette, a recognizable layout system, and one strong atmospheric or graphic device.
-- Keep it feasible for a full deck. The preview must imply a design system that can expand into section, content, quote, comparison, and closing slides.
-- Use fixed 1920×1080 stage rules and pass the same preview authenticity checks as every other option.
-- Never render "custom", "wildcard", "AI-generated", or design-process labels on the slide itself.
-
-**Bold template selection rules:**
-
-- Match user purpose and mood against `mood`, `tone`, `best_for`, `avoid_for`, `formality`, `density`, and `scheme`.
-- Treat `best_for` examples as soft signals, not strict industry filters.
-- Keep the three previews genuinely different from each other.
-- After choosing bold template candidate(s), read only those candidate(s)' `preview.md` files from the `preview_md` paths in the selection index.
-- Use `preview.md` only for title-slide previews. Do not read full `design.md` files until the user picks the final template.
-- Do not read or copy `template.html` unless the selected final `design.md` is missing a critical implementation detail.
-
-**Preview authenticity rules (NON-NEGOTIABLE):**
-
-- Every style preview must look like a real first slide from the user's deck, not a diagnostic card.
-- Never render internal workflow text on a slide: no `preview`, `generated from`, `preview.md`, `template`, `preset`, `style option`, `Option A/B/C`, file names, paths, or source-doc labels.
-- Never render template names or slug names on the slide itself. Template/style names belong only in the message to the user.
-- Never render user requirement notes as slide content, such as "sharp and provocative", "safe option", "bold option", "for internal sharing", or "audience: ...", unless the user explicitly wants that exact phrase to appear in the deck.
-- If the slide needs chrome, use real deck chrome only: the deck title, section title, date, author, company, page number, or a genuine content phrase from the user's material.
-- Before opening previews, inspect the visible text and revise if any internal metadata appears.
-
-Save previews to `.frontend-slides/slide-previews/` (style-a.html, style-b.html, style-c.html). Each should be self-contained and compact, showing one animated title slide.
-
-Open each preview automatically for the user.
-
-### Step 2.1: User Picks
-
-Ask (header: "Style"):
-Which style preview do you prefer? Options: Style A: [Name] / Style B: [Name] / Style C: [Name] / Mix elements
-
-If "Mix elements", ask for specifics.
-
----
-
-## Phase 3: Generate Presentation
-
-Generate the full presentation using the supplied or discovered content and the requested or selected style.
-
-If images were provided, the slide outline already incorporates them from Step 1.2. If not, CSS-generated visuals (gradients, shapes, patterns) provide visual interest — this is a fully supported first-class path.
-
-Apply the user's density choice throughout the deck:
-
-- **Low density / speaker-led:** Use more slides with fewer ideas per slide. Favor large headings, short phrases, visual metaphors, section beats, quote/statement slides, and presenter-friendly pacing.
-- **High density / reading-first:** Make slides more self-contained. Use structured grids, comparison tables, annotated diagrams, captions, and concise explanatory copy. Keep hierarchy strong so it feels designed, not like a document pasted onto slides.
-
-If the user's stated needs are mixed, choose the closer of the two modes instead of inventing a middle option: live audience persuasion defaults low-density; async circulation or detailed review defaults high-density.
-
-If a high-density slide overflows, redesign its layout and check the rendered result. Use a continuation slide when the page count is flexible.
-
-If the user selected a bold template from `bold-template-pack`, read that one template's full `design.md` before generating. Do not read the other bold templates. Treat `design.md` as the design recipe:
-
-- Preserve its fonts, palette, decorative vocabulary, spacing rhythm, and component grammar.
-- Generate the final deck as a fixed 1920×1080 stage scaled uniformly to the viewport, regardless of whether the source template originally used `deck-stage.js` or viewport-fluid CSS.
-- Treat viewport-fluid values in `design.md` as design proportions to translate into 1920×1080 stage coordinates. Do not keep them as live viewport reflow rules in the final deck.
-- Keep the output as a single self-contained Frontend Slides HTML file.
-- Do not copy demo slide content or mimic the source template too literally.
-- Use `template.html` only as a last-resort implementation reference for the selected template.
-- After generating, verify both content overflow and panel overlap in rendered browser screenshots. `scrollHeight` checks alone are not enough because grid panels can visually cover each other.
-
-If the user selected a self-generated custom wildcard, treat that preview's CSS and layout as the design recipe:
-
-- Preserve its fonts, palette, decorative vocabulary, spacing rhythm, grid logic, and component grammar.
-- Expand the same visual system across the full deck. Do not switch to a preset or bold template after the user has chosen the custom direction.
-- Design any missing slide layouts from that system rather than importing patterns from another style.
-- Keep the output fixed-stage, single-file, and visually verified like every other deck.
-
-**Before generating, read these supporting files:**
-
-- [html-template.md](html-template.md) — HTML architecture and JS features
-- [viewport-base.css](viewport-base.css) — Mandatory CSS (include in full)
-- [animation-patterns.md](animation-patterns.md) — Animation reference for the chosen feeling
-
-**Key requirements:**
-
-- Single self-contained HTML file, all CSS/JS inline
-- Include the FULL contents of viewport-base.css in the `<style>` block
-- Use fonts from Fontshare or Google Fonts — never system fonts
-- Add detailed comments explaining each section
-- Every section needs a clear `/* === SECTION NAME === */` comment block
-
----
-
-## Phase 4: PPT Conversion
-
-When converting PowerPoint files:
-
-1. **Extract content** — Run `python scripts/extract-pptx.py <input.pptx> <output_dir>` (install python-pptx if needed: `pip install python-pptx`)
-2. **Confirm with user** — Present extracted slide titles, content summaries, and image counts
-3. **Style selection** — Proceed to Phase 2 for style discovery
-4. **Generate HTML** — Convert to chosen style, preserving all text, images (from assets/), slide order, and speaker notes (as HTML comments)
-
----
-
-## Phase 5: Delivery
-
-1. **Clean up** — Delete `.frontend-slides/slide-previews/` if it exists
-2. **Open** — Use `open [filename].html` to launch in browser
-3. **Summarize** — Tell the user:
-   - File location, style name, slide count
-   - Navigation: Arrow keys, Space, swipe/tap if enabled
-   - How to customize: `:root` CSS variables for colors, font link for typography, `.reveal` class for animations
-   - Inline text editing is available: Hover top-left corner or press E to enter edit mode, click any text to edit, Ctrl+S to save
-   - Offer the natural post-draft actions: ask for revisions, edit text directly in the browser, or export/share
-
----
-
-## Phase 6: Share & Export (Optional)
-
-After delivery, **ask the user:** _"Would you like to share this presentation? I can deploy it to a live URL (works on any device including phones) or export it as a PDF."_
-
-Options:
-
-- **Deploy to URL** — Shareable link that works on any device
-- **Export to PDF** — Universal file for email, Slack, print
-- **Both**
-- **No thanks**
-
-If the user declines, stop here. If they choose one or both, proceed below.
-
-### 6A: Deploy to a Live URL (Vercel)
-
-This deploys the presentation to Vercel — a free hosting platform. The link works on any device (phones, tablets, laptops) and stays live until the user takes it down.
-
-**If the user has never deployed before, guide them step by step:**
-
-1. **Check if Vercel CLI is installed** — Run `npx vercel --version`. If not found, install Node.js first (`brew install node` on macOS, or download from https://nodejs.org).
-
-2. **Check if user is logged in** — Run `npx vercel whoami`.
-   - If NOT logged in, explain: _"Vercel is a free hosting service. You need an account to deploy. Let me walk you through it:"_
-     - Step 1: Ask user to go to https://vercel.com/signup in their browser
-     - Step 2: They can sign up with GitHub, Google, email — whatever is easiest
-     - Step 3: Once signed up, run `vercel login` and follow the prompts (it opens a browser window to authorize)
-     - Step 4: Confirm login with `vercel whoami`
-   - Wait for the user to confirm they're logged in before proceeding.
-
-3. **Deploy** — Run the deploy script:
-
-   ```bash
-   bash scripts/deploy.sh <path-to-presentation>
-   ```
-
-   The script accepts either a folder (with index.html) or a single HTML file.
-
-4. **Share the URL** — Tell the user:
-   - The live URL (from the script output)
-   - That it works on any device — they can text it, Slack it, email it
-   - To take it down later: visit https://vercel.com/dashboard and delete the project
-   - The Vercel free tier is generous — they won't be charged
-
-**⚠ Deployment gotchas:**
-
-- **Local images/videos must travel with the HTML.** The deploy script auto-detects files referenced via `src="..."` in the HTML and bundles them. But if the presentation references files via CSS `background-image` or unusual paths, those may be missed. **Before deploying, verify:** open the deployed URL and check that all images load. If any are broken, the safest fix is to put the HTML and all its assets into a single folder and deploy the folder instead of a standalone HTML file.
-- **Prefer folder deployments when the presentation has many assets.** If the presentation lives in a folder with images alongside it (e.g., `my-deck/index.html` + `my-deck/logo.png`), deploy the folder directly: `bash scripts/deploy.sh ./my-deck/`. This is more reliable than deploying a single HTML file because the entire folder contents are uploaded as-is.
-- **Filenames with spaces work but can cause issues.** The script handles spaces in filenames, but Vercel URLs encode spaces as `%20`. If possible, avoid spaces in image filenames. If the user's images have spaces, the script handles it — but if images still break, renaming files to use hyphens instead of spaces is the fix.
-- **Redeploying updates the same URL.** Running the deploy script again on the same presentation overwrites the previous deployment. The URL stays the same — no need to share a new link.
-
-### 6B: Export to PDF
-
-This captures each slide as a screenshot and combines them into a PDF. Perfect for email attachments, embedding in documents, or printing.
-
-**Note:** Animations and interactivity are not preserved — the PDF is a static snapshot. This is normal and expected; mention it to the user so they're not surprised.
-
-1. **Run the export script:**
-
-   ```bash
-   bash scripts/export-pdf.sh <path-to-html> [output.pdf]
-   ```
-
-   If no output path is given, the PDF is saved next to the HTML file.
-
-2. **What happens behind the scenes** (explain briefly to the user):
-   - A headless browser opens the presentation at 1920×1080 (standard widescreen)
-   - It screenshots each slide one by one
-   - All screenshots are combined into a single PDF
-   - The script needs Playwright (a browser automation tool) — it will install automatically if missing
-
-3. **If Playwright installation fails:**
-   - The most common issue is Chromium not downloading. Run: `npx playwright install chromium`
-   - If that fails too, it may be a network/firewall issue. Ask the user to try on a different network.
-
-4. **Deliver the PDF** — The script auto-opens it. Tell the user:
-   - The file location and size
-   - That it works everywhere — email, Slack, Notion, Google Docs, print
-   - Animations are replaced by their final visual state (still looks great, just static)
-
-**⚠ PDF export gotchas:**
-
-- **First run is slow.** The script installs Playwright and downloads a Chromium browser (~150MB) into a temp directory. This happens once per run. Warn the user it may take 30-60 seconds the first time — subsequent exports within the same session are faster.
-- **Slides must use `class="slide"`.** The export script finds slides by querying `.slide` elements. If the presentation uses a different class name, the script will report "0 slides found" and fail. All presentations generated by this skill use `.slide`, so this only matters for externally-created HTML.
-- **Local images must be loadable via HTTP.** The script starts a local server and loads the HTML through it (so Google Fonts and relative image paths work). If images use absolute filesystem paths (e.g., `src="/Users/name/photo.png"`) instead of relative paths (e.g., `src="photo.png"`), they won't load. Generated presentations always use relative paths, but converted or user-provided decks might not — check and fix if needed.
-- **Local images appear in the PDF** as long as they are in the same directory as (or relative to) the HTML file. The export script serves the HTML's parent directory over HTTP, so relative paths like `src="photo.png"` resolve correctly — including filenames with spaces. If images still don't appear, check: (1) the image files actually exist at the referenced path, (2) the paths are relative, not absolute filesystem paths like `/Users/name/photo.png`.
-- **Large presentations produce large PDFs.** Each slide is captured as a full 1920×1080 PNG screenshot. An 18-slide deck can produce a ~20MB PDF. If the PDF exceeds 10MB, ask the user: _"The PDF is [size]. Would you like me to compress it? It'll look slightly less sharp but the file will be much smaller."_ If yes, re-run the export with the `--compact` flag:
-  ```bash
-  bash scripts/export-pdf.sh <path-to-html> [output.pdf] --compact
-  ```
-  This renders at 1280×720 instead of 1920×1080, typically cutting file size by 50-70% with minimal visual difference.
-
----
-
-## Supporting Files
-
-| File                                               | Purpose                                                              | When to Read              |
-| -------------------------------------------------- | -------------------------------------------------------------------- | ------------------------- |
-| [STYLE_PRESETS.md](STYLE_PRESETS.md)               | 12 curated visual presets with colors, fonts, and signature elements | Phase 2 (style selection) |
-| [bold-template-pack/selection-index.json](bold-template-pack/selection-index.json) | Compact bold template metadata for candidate selection | Phase 2 (style selection) |
-| [bold-template-pack/templates/*/preview.md](bold-template-pack/templates/) | Lightweight style cards for shortlisted bold title previews | Phase 2 after shortlisting |
-| [bold-template-pack/templates/*/design.md](bold-template-pack/templates/) | Detailed design-system docs for the selected bold template only | Phase 3 after user selection |
-| [viewport-base.css](viewport-base.css)             | Mandatory fixed-stage CSS — copy into every presentation             | Phase 3 (generation)      |
-| [html-template.md](html-template.md)               | HTML structure, JS features, code quality standards                  | Phase 3 (generation)      |
-| [animation-patterns.md](animation-patterns.md)     | CSS/JS animation snippets and effect-to-feeling guide                | Phase 3 (generation)      |
-| [scripts/extract-pptx.py](scripts/extract-pptx.py) | Python script for PPT content extraction                             | Phase 4 (conversion)      |
-| [scripts/deploy.sh](scripts/deploy.sh)             | Deploy slides to Vercel for instant sharing                          | Phase 6 (sharing)         |
-| [scripts/export-pdf.sh](scripts/export-pdf.sh)     | Export slides to PDF                                                 | Phase 6 (sharing)         |
+## 原生 `.pptx` 核心准则
+
+### 1. 认准底稿分工，真实模板优先
+- **多源材料分工**：同时存在新版底稿、旧版课件、研究报告/论文与参考模板时，**新版里的人工修改优先保留**（封面署名、正式目录标题、手改页眉与局部定稿措辞）；旧版用于找回遗漏论点；报告与文献提供事实、数据与原始图表；参考模板决定版式与色板。事实或范围冲突时，先定位具体差异再按已确认来源取舍。
+- **模板压过大纲花哨设想**：大纲里的暗黑风、卡片风若与用户提供的真实模板冲突，一律以真实模板为准。拿到参考模板或同系列往期课件后，先调用 [`scripts/export-pptx-previews.ps1`](scripts/export-pptx-previews.ps1) 导出代表页（封面、目录、分节页、图文页、代码页、表格页）看清真实克制度，沿用其页眉格式（如纯章节名，不加剧本腔后缀）、高亮当前章的分节过渡页及原生表格/代码框样式。
+- **新建长课件先出核心样片**：20 页以上的新建任务，若风格与图源尚未确认，先做 **8–12 页核心代表页样片**渲染核对，定调后再铺满全套页数。
+
+### 2. 彻底去 AI 味：零无意义框、零发虚灰字
+- **去除装饰性容器**：不在纯白画布上堆砌圆角灰底卡片、顶部/左侧 4px 彩色装饰条、大面积浅色底盒、表格外叠矩形框或底部深色口号横幅。正文、公式与图表直接排布在干净画布上；双栏或四象限确需分隔时，仅用 `1.0 pt` 极细浅色线或自然留白。
+- **纯黑高对比度正文与图注**：正文与图注统一采用纯黑（`#000000`）大号可读字（如中文微软雅黑 + 西文数字 Times New Roman，常规正文 `17.5–20 pt`），仅用模板主色蓝、警示红或验证绿加粗点亮少数关键词；浅灰字仅用于分节页未激活章节或页脚最底行 `Source:` 小字出处。
+
+### 3. “科学严谨定义 + 通俗类比阐释”双层表达
+- **标题与定义严肃准确**：页面主标题、小标题和首条机制定义使用官方、科学的学术或工程表述，写准数学表达式、变量含义与适用条件；杜绝把“翻车、瞎编、抓包、偷懒、写死、兜底、刷爆”等口语写上标题或正式定义。
+- **阐释用直观比方打通理解**：紧跟严谨定义后，用贴切类比帮助听众建立直觉；同页的公式、步骤与示意图用编号（`① ② ③`）或就近标注一一对应，并在页末落回主论点。
+- **课题组科研汇报证据边界**：讲设备用实物或结构图，讲效果用带条件和指标的结果图，讲实施方案用流程或方法细节；可借用 [Assertion–Evidence](https://www.assertion-evidence.com/) 以总体图定位对象与路径、局部图解释结构原理。严格区分**文献已有结果**、**本项目已完成工作**与**拟开展验证**，引用原图注明文献页码或图号。
+
+### 4. 一手权威图源复用与零 PS 互动揭晓
+- **不自绘低质示意图、不自造假动图**：不用绘图脚本拼凑粗糙的假 IDE 界面、假仓库文件框或涂鸦 GIF。缺论据或难讲清的页面，检索一手论文 PDF（高 DPI 渲染后精准裁出 Figure）、机构官方技术报告图、开源仓库官方演示 GIF/MP4 或公开演讲原帧直贴解释。入库前裁净多余白边，伪装成 `.png` 的 `WebP` 先转标准 PNG。
+- **原生遮罩互动复用**：课堂提问、反事实干预或实验反转页面共用同一张高清原图——提问页在关键后半句或结果区上方叠加 PowerPoint **原生可编辑实心矩形遮罩**（不透底），揭晓页移除遮罩并加细红框高亮。
+
+### 5. 定向增量修订、渲染质检与目录整洁
+- **保护人工定稿与处理占用锁**：修订已有 `.pptx` 前先跑 [`scripts/inspect-pptx-slides.ps1`](scripts/inspect-pptx-slides.ps1) 检查 `~$` 占用锁与现有页面元素；每次覆写前先备份原稿至 `中间文件/历史备份/`。只对目标页做定向增量更新（保留页眉、页码与已内嵌音视频对象），**严禁重跑早期全量生成脚本冲掉用户手改内容**。若原文件正被打开，先输出 `_精修版.pptx` 并在关闭窗口后替换清理。
+- **逐页 `1920×1080` 目视质检闭环**：生成或修改后必须导出高清单页 PNG 与总览拼图，逐页看图排查并修净**末行孤字**（如单字或右括号掉行）、**术语/变量跨行拆断**（如 `第 / t 步`）、**下标偏移**、**遮罩透底**、**图片拉伸或顶边不齐**以及**压撞页脚出处**。仅在用户需要时额外输出逐页对照表。
+- **顶层整洁与 `中间文件/` 归档**：目标文件夹顶层只保留最终成品 `.pptx`（及配套讲稿 `.md`）；所有下载与裁切素材（`assets/`）、逐页渲染图与总览拼图（`preview_pngs/`）、构建与修补脚本（`scripts/`）及原稿备份（`历史备份/`）统一收纳至 `<目标文件夹>/中间文件/`。
